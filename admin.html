@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم — OriginalSoft</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b63e5'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="admin-body">
+
+  <header class="admin-topbar">
+    <div class="container admin-topbar-row">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>
+        </span>
+        <span class="brand-name">Original<em>Soft</em></span>
+        <span class="admin-tag">لوحة التحكم</span>
+      </a>
+      <div class="admin-top-actions">
+        <a href="index.html" class="btn btn-outline btn-sm" target="_blank" rel="noopener">عرض الموقع</a>
+        <button id="logoutBtn" type="button" class="btn btn-outline btn-sm" hidden>تسجيل الخروج</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <div id="noticeBanner" class="banner" hidden></div>
+
+    <!-- ===== شاشة الدخول ===== -->
+    <section id="loginView" class="login-card" hidden>
+      <h1>تسجيل الدخول</h1>
+      <p class="muted">دخول لوحة التحكم لمالك المحل فقط.</p>
+      <form id="loginForm">
+        <label>
+          البريد الإلكتروني
+          <input type="email" id="loginEmail" required autocomplete="username" placeholder="name@example.com" dir="ltr" />
+        </label>
+        <label>
+          كلمة السر
+          <input type="password" id="loginPass" required autocomplete="current-password" />
+        </label>
+        <button class="btn btn-primary" type="submit" id="loginBtn">دخول</button>
+        <p id="loginError" class="form-error" hidden></p>
+      </form>
+    </section>
+
+    <!-- ===== لوحة الإدارة ===== -->
+    <section id="dashboardView" hidden>
+      <div class="stats-row">
+        <div class="stat-card"><span class="stat-num" id="statProducts">0</span><span>منتج</span></div>
+        <div class="stat-card"><span class="stat-num" id="statServices">0</span><span>خدمة</span></div>
+      </div>
+
+      <div class="admin-grid">
+        <!-- فورم الإضافة والتعديل -->
+        <section class="panel">
+          <h2 id="formTitle">إضافة منتج / خدمة</h2>
+          <form id="productForm" class="product-form">
+            <label class="span-2">
+              الاسم *
+              <input type="text" id="fieldName" required maxlength="120" placeholder="مثال: لابتوب Dell Latitude 7490" />
+            </label>
+            <label>
+              النوع
+              <select id="fieldKind">
+                <option value="product">منتج</option>
+                <option value="service">خدمة</option>
+              </select>
+            </label>
+            <label>
+              السعر (ج.م) — اكتب 0 = حسب الطلب
+              <input type="number" id="fieldPrice" min="0" step="1" value="0" inputmode="numeric" />
+            </label>
+            <label class="span-2">
+              الوصف
+              <textarea id="fieldDesc" rows="3" maxlength="600" placeholder="وصف مختصر للمنتج أو الخدمة…"></textarea>
+            </label>
+            <label class="span-2">
+              الصورة (اختياري)
+              <input type="file" id="fieldImage" accept="image/*" />
+              <span class="field-hint">هيتم ضغط الصورة ورفعها تلقائياً — الحد الأقصى 8 ميجا.</span>
+            </label>
+            <div class="span-2 image-preview-wrap" id="imagePreviewWrap" hidden>
+              <img id="imagePreview" alt="معاينة الصورة" />
+              <button type="button" class="btn btn-outline btn-sm" id="clearImageBtn">إزالة الصورة</button>
+            </div>
+            <label class="checkbox span-2">
+              <input type="checkbox" id="fieldAvailable" checked />
+              متاح للطلب (شيل العلامة لو غير متوفر حالياً)
+            </label>
+            <div class="span-2 form-actions">
+              <button type="submit" class="btn btn-primary" id="saveBtn">إضافة</button>
+              <button type="button" class="btn btn-outline" id="cancelEditBtn" hidden>إلغاء التعديل</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- قائمة المعروض -->
+        <section class="panel">
+          <h2>المعروض حالياً</h2>
+          <div id="adminList" class="admin-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
